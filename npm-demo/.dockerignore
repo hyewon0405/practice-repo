@@ -1,0 +1,5 @@
+node_modules
+.git
+.npmrc
+.env
+npm-debug.log
