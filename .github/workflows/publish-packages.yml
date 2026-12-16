@@ -1,0 +1,96 @@
+name: Publish NPM and Docker
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version
+        required: true
+        type: choice
+        options:
+          - '1.0.0'
+          - '1.0.1'
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: package-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@hyewon0405'
+          package-manager-cache: false
+
+      - name: Update package version
+        working-directory: npm-demo
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          npm install --package-lock-only --ignore-scripts
+
+      - name: Install dependencies
+        working-directory: npm-demo
+        run: npm ci
+
+      - name: Run tests
+        working-directory: npm-demo
+        run: npm test
+
+      - name: Commit version and lock file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add npm-demo/package.json npm-demo/package-lock.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: release npm package ${{ inputs.version }}"
+            git push origin main
+          fi
+
+      - name: Build Docker image
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          docker build -t ghcr.io/hyewon0405/practice-calculator:$VERSION npm-demo
+          docker tag ghcr.io/hyewon0405/practice-calculator:$VERSION ghcr.io/hyewon0405/practice-calculator:latest
+
+      - name: Verify Docker image
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          docker run --rm ghcr.io/hyewon0405/practice-calculator:$VERSION
+
+      - name: Publish npm package
+        working-directory: npm-demo
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish
+
+      - name: Login to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Push Docker image
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          docker push ghcr.io/hyewon0405/practice-calculator:$VERSION
+          docker push ghcr.io/hyewon0405/practice-calculator:latest
