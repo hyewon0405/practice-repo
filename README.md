@@ -186,6 +186,7 @@ OSS 실습 과정에서 작성한 결과 보고서를 확인할 수 있습니다
 | CI/CD 최적화 전후 비교 리포트 | [Report](docs/ci-optimization-report.md) |
 | 패키지 배포 및 보안 자동화 보고서 | [Report](docs/package-security-report.md) |
 | 프런트엔드 및 클라우드 배포 자동화 보고서 | [Report](docs/cloud-deployment-report.md) |
+| Feature Flag 및 A/B 테스트 보고서 | 기능 토글, 사용자 할당 일관성, 이벤트 추적 | [Report](docs/feature-flag-ab-test-report.md) |
 
 ## 9. Quick Links
 
