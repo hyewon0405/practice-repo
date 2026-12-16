@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Feature Flag & A/B Test</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 30px;
+        }
+
+        main {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+        }
+
+        body.dark {
+            background: #0f172a;
+            color: white;
+        }
+
+        body.dark main {
+            background: #1e293b;
+        }
+
+        .banner {
+            background: #dcfce7;
+            color: #166534;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .recommendation {
+            border: 1px solid #94a3b8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        #cta {
+            width: 100%;
+            color: white;
+            font-size: 18px;
+        }
+
+        .variant-a {
+            background: #2563eb;
+        }
+
+        .variant-b {
+            background: #16a34a;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            padding: 15px;
+            background: #e2e8f0;
+            color: #1e293b;
+            border-radius: 8px;
+            max-height: 350px;
+            overflow: auto;
+        }
+
+        a {
+            color: #60a5fa;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+
+    <h1>Feature Flag & A/B Test</h1>
+
+    <p>환경 변수 및 사용자 기반 기능 제어 실습</p>
+
+    <h2>테스트 사용자 선택</h2>
+
+    <button data-user="demo-regular">
+        일반 사용자
+    </button>
+
+    <button data-user="demo-beta">
+        Beta 사용자
+    </button>
+
+    <button id="anonymous">
+        익명 사용자
+    </button>
+
+    <p id="user-info"></p>
+    <p id="variant-info"></p>
+
+    <div id="banner" class="banner" hidden>
+        새로운 기능이 출시되었습니다!
+    </div>
+
+    <section id="recommendation"
+             class="recommendation" hidden>
+        <h3>추천 서비스</h3>
+        <p>추천 기능이 활성화되었습니다.</p>
+    </section>
+
+    <h2>A/B Test</h2>
+
+    <button id="cta" disabled>
+        Loading...
+    </button>
+
+    <h2>Feature Flag 상태</h2>
+    <pre id="flag-status"></pre>
+
+    <h2>Event Tracking</h2>
+    <p id="tracking-status"></p>
+    <pre id="event-log"></pre>
+
+    <a href="/">메인 페이지로 이동</a>
+
+</main>
+
+<script>
+    let anonymousId =
+        localStorage.getItem("anonymousUserId");
+
+    if (!anonymousId) {
+        anonymousId = "anon-" + crypto.randomUUID();
+
+        localStorage.setItem(
+            "anonymousUserId", anonymousId
+        );
+    }
+
+    let userId =
+        localStorage.getItem("selectedUserId") ||
+        anonymousId;
+
+    let currentConfig = null;
+
+    const cta = document.getElementById("cta");
+
+    let events = JSON.parse(
+        localStorage.getItem("abEvents") || "[]"
+    );
+
+    function showEvents() {
+        document.getElementById("event-log")
+            .textContent =
+                JSON.stringify(events, null, 2);
+    }
+
+    async function track(eventName, config) {
+        const response = await fetch("/api/experiment", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                userId: config.userId,
+                event: eventName
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Event tracking failed");
+        }
+
+        const result = await response.json();
+
+        events.push(result.event);
+        events = events.slice(-100);
+
+        localStorage.setItem(
+            "abEvents", JSON.stringify(events)
+        );
+
+        showEvents();
+
+        document.getElementById("tracking-status")
+            .textContent =
+                eventName + " 이벤트 기록 성공";
+    }
+
+    async function loadUser() {
+        currentConfig = null;
+        cta.disabled = true;
+
+        const selectors = document.querySelectorAll(
+            "[data-user], #anonymous"
+        );
+
+        selectors.forEach(button => {
+            button.disabled = true;
+        });
+
+        try {
+            const response = await fetch(
+                "/api/experiment?userId=" +
+                encodeURIComponent(userId),
+                { cache: "no-store" }
+            );
+
+            if (!response.ok) {
+                throw new Error("API request failed");
+            }
+
+            const config = await response.json();
+
+            document.getElementById("user-info")
+                .textContent =
+                    "User ID: " + config.userId +
+                    " / Group: " + config.group;
+
+            document.getElementById("variant-info")
+                .textContent =
+                    "Assigned Variant: " + config.variant;
+
+            document.getElementById("banner").hidden =
+                !config.flags.banner;
+
+            document.getElementById("recommendation").hidden =
+                !config.flags.recommendations;
+
+            document.body.classList.toggle(
+                "dark", config.flags.darkMode
+            );
+
+            document.getElementById("flag-status")
+                .textContent =
+                    JSON.stringify(config.flags, null, 2);
+
+            cta.className =
+                config.variant === "A"
+                    ? "variant-a"
+                    : "variant-b";
+
+            cta.textContent =
+                config.variant === "A"
+                    ? "시작하기"
+                    : "지금 무료로 시작하기";
+
+            await track("impression", config);
+
+            currentConfig = config;
+            cta.disabled = false;
+
+        } catch (error) {
+            document.getElementById("tracking-status")
+                .textContent = error.message;
+
+        } finally {
+            selectors.forEach(button => {
+                button.disabled = false;
+            });
+        }
+    }
+
+    function changeUser(newUserId) {
+        userId = newUserId;
+
+        localStorage.setItem(
+            "selectedUserId", userId
+        );
+
+        loadUser();
+    }
+
+    document.querySelectorAll("[data-user]")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                changeUser(button.dataset.user);
+            });
+        });
+
+    document.getElementById("anonymous")
+        .addEventListener("click", () => {
+            changeUser(anonymousId);
+        });
+
+    cta.addEventListener("click", async () => {
+        if (!currentConfig) return;
+
+        cta.disabled = true;
+        const config = currentConfig;
+
+        try {
+            await track("click", config);
+        } catch (error) {
+            document.getElementById("tracking-status")
+                .textContent = error.message;
+        } finally {
+            if (currentConfig === config) {
+                cta.disabled = false;
+            }
+        }
+    });
+
+    showEvents();
+    loadUser();
+</script>
+
+</body>
+</html>
