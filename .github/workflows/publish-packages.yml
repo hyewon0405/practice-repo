@@ -80,7 +80,15 @@ jobs:
         working-directory: npm-demo
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm publish
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          PACKAGE=$(node -p "require('./package.json').name")
+
+          if npm view "$PACKAGE@$VERSION" version --registry=https://npm.pkg.github.com; then
+            echo "Version $VERSION already exists. Skipping npm publish."
+          else
+            npm publish
+          fi
 
       - name: Login to GHCR
         env:
