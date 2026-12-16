@@ -181,12 +181,13 @@ GitHub Packages를 활용하여 npm 패키지 및 Docker 이미지를 배포하�
 
 OSS 실습 과정에서 작성한 결과 보고서를 확인할 수 있습니다.
 
-| 보고서 | 바로가기 |
-|---|---|
-| CI/CD 최적화 전후 비교 리포트 | [Report](docs/ci-optimization-report.md) |
-| 패키지 배포 및 보안 자동화 보고서 | [Report](docs/package-security-report.md) |
-| 프런트엔드 및 클라우드 배포 자동화 보고서 | [Report](docs/cloud-deployment-report.md) |
-| Feature Flag 및 A/B 테스트 보고서 | 기능 토글, 사용자 할당 일관성, 이벤트 추적 | [Report](docs/feature-flag-ab-test-report.md) |
+| 보고서 | 주요 내용 | 바로가기 |
+|---|---|---|
+| CI/CD 최적화 전후 비교 리포트 | Matrix, 캐싱, Reusable Workflow | [Report](docs/ci-optimization-report.md) |
+| 패키지 배포 및 보안 자동화 보고서 | npm, Docker, Dependabot, npm audit | [Report](docs/package-security-report.md) |
+| 프런트엔드 및 클라우드 배포 자동화 보고서 | Vercel, Render, 헬스체크, 모니터링 | [Report](docs/cloud-deployment-report.md) |
+| Feature Flag 및 A/B 테스트 보고서 | 기능 토글, 사용자 할당, 이벤트 추적 | [Report](docs/feature-flag-ab-test-report.md) |
+| 단위 테스트 및 TDD 실습 보고서 | TDD, 단위 테스트, 코드 커버리지 100% | [Report](docs/tdd-coverage-report.md) |
 
 ## 9. Quick Links
 
@@ -204,3 +205,126 @@ This project is licensed under the MIT License.
 
 See the [LICENSE](LICENSE) file for details.
 
+## 11. Cloud Deployment and Monitoring
+
+Vercel과 Render를 활용하여 프런트엔드 및 백엔드 배포 자동화 환경을 구성합니다.
+
+### 주요 구현 기능
+
+- Vercel 프런트엔드 자동 배포
+- Pull Request 기반 Preview 환경
+- Docker 이미지 빌드 및 컨테이너 테스트
+- Render 기반 클라우드 컨테이너 배포
+- HTTP Health Check
+- Application Logs 및 Network Monitoring
+
+### Deployment Results
+
+| 항목 | 결과 |
+|---|---|
+| Vercel 최초 배포 | Success (4초) |
+| PR Preview | Success |
+| Docker Build and Test | Success |
+| Render 최초 배포 | Success (로그 기준 11초) |
+| Health Check | HTTP 200 |
+| Log Monitoring | 확인 완료 |
+| Network Monitoring | 확인 완료 |
+
+### Live URLs
+
+- [Frontend Production - Vercel](https://practice-repo-tawny.vercel.app/)
+- [Frontend PR Preview](https://practice-repo-git-feature-vercel-preview-hyewon-88cb.vercel.app/)
+- [Backend Production - Render](https://practice-repo-2wak.onrender.com)
+- [Backend Health Check](https://practice-repo-2wak.onrender.com/health)
+
+### Related Documents
+
+- [Cloud Deployment Workflow](.github/workflows/cloud-deploy.yml)
+- [Frontend Source Code](frontend-demo/)
+- [Backend Source Code](backend-demo/)
+- [프런트엔드 및 클라우드 배포 자동화 보고서](docs/cloud-deployment-report.md)
+
+## 12. Feature Flags and A/B Testing
+
+환경 변수와 대상 사용자에 따른 기능 제어 및 A/B 테스트 환경을 구현합니다.
+
+### Feature Flags
+
+| Flag | 유형 | 기능 |
+|---|---|---|
+| FLAG_BANNER | Release Flag | 공지 배너 제어 |
+| FLAG_DARK_MODE | Permissioning Flag | Beta 사용자 다크 모드 |
+| FLAG_RECOMMENDATIONS | Ops Flag | 추천 기능 제어 |
+
+### A/B Testing
+
+- Variant A: 파란색 버튼 / 시작하기
+- Variant B: 초록색 버튼 / 지금 무료로 시작하기
+- 목표 사용자 할당 비율 50:50
+- SHA-256 기반 일관된 사용자 할당
+- localStorage 기반 사용자 ID 유지
+- Impression 및 Click 이벤트 추적
+- Vercel Runtime Logs 기반 이벤트 기록
+
+### Local Verification Results
+
+| 검증 항목 | 결과 |
+|---|---|
+| Feature Flag 3개 제어 | 성공 |
+| 환경 변수 기반 ON/OFF | 성공 |
+| 대상 사용자 기반 기능 제어 | 성공 |
+| 사용자 할당 일관성 | 100% |
+| Impression 이벤트 처리 | 성공 |
+| Click 이벤트 처리 | 성공 |
+
+위 결과는 로컬 API 기능 검증을 기준으로 하며 실제 운영 사용자 통계와는 구분합니다.
+
+### Related Documents
+
+- [Feature Flag 및 A/B 테스트 실습 페이지](https://practice-repo-tawny.vercel.app/flags.html)
+- [Experiment API](frontend-demo/api/experiment.mjs)
+- [Feature Flag Source Code](frontend-demo/flags.html)
+- [Feature Flag 및 A/B 테스트 보고서](docs/feature-flag-ab-test-report.md)
+
+## 13. Unit Testing and TDD
+
+Node.js Test Runner를 활용하여 단위 테스트 및 코드 커버리지 측정을 자동화합니다.
+
+### 주요 구현 기능
+
+- 덧셈, 뺄셈, 곱셈, 나눗셈, 평균 계산 기능 구현
+- Red-Green-Refactor 사이클 적용
+- 정상값, 경계값 및 예외 처리 테스트
+- 공통 입력 검증 함수를 활용한 리팩터링
+- GitHub Actions 기반 단위 테스트 자동화
+- 80% 커버리지 기준 적용
+- Coverage Report Artifact 생성
+
+### Test Results
+
+| 측정 항목 | 실제 결과 |
+|---|---:|
+| 핵심 기능 | 5개 |
+| 전체 단위 테스트 | 6개 |
+| 성공 | 6개 |
+| 실패 | 0개 |
+| 테스트 성공률 | 100% |
+| 테스트 실행 시간 | 74.81ms |
+
+### Coverage Results
+
+| 커버리지 항목 | 목표 | 실제 결과 |
+|---|---:|---:|
+| Line Coverage | 80% | 100% |
+| Branch Coverage | 80% | 100% |
+| Function Coverage | 80% | 100% |
+
+GitHub Actions 실행 결과 모든 단위 테스트가 통과하였으며, 모든 커버리지 항목에서 목표 기준인 80%를 초과하여 달성하였습니다.
+
+### Related Documents
+
+- [Calculator Source Code](tdd-demo/calculator.js)
+- [Unit Test Source Code](tdd-demo/calculator.test.js)
+- [TDD Coverage Workflow](.github/workflows/tdd-coverage.yml)
+- [단위 테스트 및 TDD 실습 보고서](docs/tdd-coverage-report.md)
+- [GitHub Actions 실행 결과](https://github.com/hyewon0405/practice-repo/actions)
