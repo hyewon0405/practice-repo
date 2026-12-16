@@ -1,5 +1,4 @@
 name: Docker Cloud Deployment CI
-
 on:
   push:
     branches: [main]
