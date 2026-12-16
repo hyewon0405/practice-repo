@@ -1,6 +1,6 @@
 {
   "name": "@hyewon0405/practice-calculator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "OSS npm and Docker practice",
   "main": "index.js",
   "license": "MIT",
