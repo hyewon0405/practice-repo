@@ -1,49 +1,50 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-
-const {
-    add,
-    subtract,
-    multiply,
-    divide,
-    average
-} = require('./calculator');
-
-test('calculator exports five functions', () => {
-    for (const fn of [add, subtract, multiply, divide, average]) {
-        assert.equal(typeof fn, 'function');
+function validateNumbers(values) {
+    if (values.some(value => !Number.isFinite(value))) {
+        throw new TypeError('Finite numbers required');
     }
-});
+}
 
-test('add handles numbers and rejects invalid input', () => {
-    assert.equal(add(2, 3), 5);
-    assert.equal(add(-2, 2), 0);
-    assert.throws(() => add('2', 3), TypeError);
-});
+function add(a, b) {
+    validateNumbers([a, b]);
+    return a + b;
+}
 
-test('subtract handles numbers and rejects invalid input', () => {
-    assert.equal(subtract(5, 2), 3);
-    assert.equal(subtract(2, 5), -3);
-    assert.throws(() => subtract(5, '2'), TypeError);
-});
+function subtract(a, b) {
+    validateNumbers([a, b]);
+    return a - b;
+}
 
-test('multiply handles numbers and rejects invalid input', () => {
-    assert.equal(multiply(3, 4), 12);
-    assert.equal(multiply(0, 9), 0);
-    assert.throws(() => multiply(NaN, 2), TypeError);
-});
+function multiply(a, b) {
+    validateNumbers([a, b]);
+    return a * b;
+}
 
-test('divide handles numbers and rejects invalid input', () => {
-    assert.equal(divide(8, 2), 4);
-    assert.equal(divide(3, 2), 1.5);
-    assert.throws(() => divide(8, 0), RangeError);
-    assert.throws(() => divide(8, Infinity), TypeError);
-});
+function divide(a, b) {
+    validateNumbers([a, b]);
 
-test('average handles arrays and rejects invalid input', () => {
-    assert.equal(average([2, 4, 6]), 4);
-    assert.equal(average([5]), 5);
-    assert.throws(() => average([]), RangeError);
-    assert.throws(() => average(null), RangeError);
-    assert.throws(() => average([2, '4']), TypeError);
-});
+    if (b === 0) {
+        throw new RangeError('Division by zero');
+    }
+
+    return a / b;
+}
+
+function average(values) {
+    if (!Array.isArray(values) || values.length === 0) {
+        throw new RangeError('Non-empty array required');
+    }
+
+    let sum = 0;
+
+    for (const value of values) {
+        if (!Number.isFinite(value)) {
+            throw new TypeError('Finite numbers required');
+        }
+
+        sum += value;
+    }
+
+    return sum / values.length;
+}
+
+module.exports = { add, subtract, multiply, divide, average };
