@@ -42,3 +42,13 @@ GitHub Actions를 이용해 DORA 4대 지표를 수집합니다.
 - Conventional Commits 적용
 - Pull Request 기반 협업
 - [MUST], [SHOULD] 태그를 활용한 리뷰
+
+- ## Package Publishing and Security
+
+- npm Package Publishing (1.0.0 → 1.0.1)
+- Docker Build and Push
+- Docker Local Execution
+- Dependabot Auto Merge
+- npm audit Security Scan
+
+[패키지 배포 및 보안 자동화 보고서](docs/package-security-report.md)
