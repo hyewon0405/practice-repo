@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>OSS 사용자 경험 실험</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 24px;
+        }
+
+        main {
+            max-width: 640px;
+            margin: 50px auto;
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px #00000010;
+        }
+
+        button {
+            width: 100%;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        button:focus-visible {
+            outline: 3px solid #f59e0b;
+            outline-offset: 4px;
+        }
+
+        .notice {
+            background: #eff6ff;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        a {
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <h1>OSS 사용자 경험 실험</h1>
+
+    <p>Feature Flag 기능을 직접 체험해 보세요.</p>
+
+    <p id="mode"></p>
+
+    <div class="notice" id="consent">
+        본 실험은 버튼 문구에 따른 사용자 반응을 비교합니다.
+
+        이름이나 이메일을 수집하지 않으며,
+        익명 사용자 ID와 노출 및 클릭 정보만 기록합니다.
+
+        참여 여부는 자유롭게 선택할 수 있습니다.
+    </div>
+
+    <button id="participate">
+        참여하고 실험 시작하기
+    </button>
+
+    <button id="cta" hidden></button>
+
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <p>
+        <a href="/flags.html">
+            실험에 참여하지 않고 기능 체험하기
+        </a>
+    </p>
+
+    <a href="/">메인 페이지</a>
+</main>
+
+<script>
+    const qa = new URLSearchParams(location.search)
+        .get("qa") === "1";
+
+    const mode = qa ? "qa" : "live";
+
+    let userId;
+    const visitId = crypto.randomUUID();
+
+    const participate =
+        document.getElementById("participate");
+
+    const cta = document.getElementById("cta");
+    const status = document.getElementById("status");
+
+    document.getElementById("mode").textContent =
+        qa ? "QA 테스트 모드: 실제 통계에서 제외됩니다." : "";
+
+    async function track(event) {
+        const response = await fetch("/api/study", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userId,
+                visitId,
+                event,
+                mode
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Request failed");
+        }
+
+        return data;
+    }
+
+    participate.addEventListener("click", async () => {
+        participate.disabled = true;
+
+        try {
+            const key = "study-user-" + mode;
+
+            userId = localStorage.getItem(key);
+
+            if (!userId) {
+                userId = crypto.randomUUID();
+                localStorage.setItem(key, userId);
+            }
+
+            const data = await track("impression");
+
+            if (!data.active) {
+                status.textContent =
+                    "현재 실험이 운영 중이지 않습니다.";
+
+                participate.disabled = false;
+                return;
+            }
+
+            participate.hidden = true;
+            document.getElementById("consent").hidden = true;
+
+            cta.textContent =
+                data.variant === "A"
+                    ? "실습 시작하기"
+                    : "바로 기능 체험하기";
+
+            cta.hidden = false;
+
+            if (qa) {
+                status.textContent =
+                    "QA: Variant " + data.variant +
+                    " / 노출 기록 성공";
+            } else {
+                status.textContent =
+                    "실습 버튼을 눌러 기능을 체험하세요.";
+            }
+
+        } catch (error) {
+            status.textContent =
+                "실험을 시작하지 못했습니다. 다시 시도해 주세요.";
+
+            participate.disabled = false;
+        }
+    });
+
+    cta.addEventListener("click", async () => {
+        cta.disabled = true;
+
+        try {
+            const data = await track("click");
+
+            if (!data.active) {
+                status.textContent = "실험이 종료되었습니다.";
+                return;
+            }
+
+            status.textContent = "클릭 기록 성공";
+
+            if (!qa) {
+                location.href = "/flags.html";
+            }
+
+        } catch (error) {
+            status.textContent =
+                "기록에 실패했습니다. 아래 링크로 계속할 수 있습니다.";
+        }
+    });
+</script>
+</body>
+</html>
