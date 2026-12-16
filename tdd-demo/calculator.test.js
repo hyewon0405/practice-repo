@@ -34,17 +34,11 @@ function average(values) {
         throw new RangeError('Non-empty array required');
     }
 
-    let sum = 0;
+    validateNumbers(values);
 
-    for (const value of values) {
-        if (!Number.isFinite(value)) {
-            throw new TypeError('Finite numbers required');
-        }
-
-        sum += value;
-    }
-
-    return sum / values.length;
+    return values.reduce(
+        (sum, value) => sum + value, 0
+    ) / values.length;
 }
 
 module.exports = { add, subtract, multiply, divide, average };
