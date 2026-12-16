@@ -15,9 +15,7 @@ function subtract(a, b) {
 }
 
 function multiply(a, b) {
-    if (!Number.isFinite(a) || !Number.isFinite(b)) {
-        throw new TypeError('Finite numbers required');
-    }
+    validateNumbers([a, b]);
     return a * b;
 }
 
