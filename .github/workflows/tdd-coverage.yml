@@ -1,0 +1,77 @@
+name: TDD Unit Test and Coverage
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+    paths:
+      - 'tdd-demo/**'
+      - '.github/workflows/tdd-coverage.yml'
+
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tdd-demo/**'
+      - '.github/workflows/tdd-coverage.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-test:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: tdd-demo
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Run unit tests and coverage
+        shell: bash
+        run: |
+          set -o pipefail
+
+          if [[ "$GITHUB_REF" == "refs/heads/main" || "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            node --test \
+              --experimental-test-coverage \
+              --test-coverage-include=calculator.js \
+              --test-coverage-lines=80 \
+              --test-coverage-branches=80 \
+              --test-coverage-functions=80 \
+              calculator.test.js | tee coverage-report.txt
+          else
+            node --test \
+              --experimental-test-coverage \
+              --test-coverage-include=calculator.js \
+              calculator.test.js | tee coverage-report.txt
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tdd-coverage-report
+          path: tdd-demo/coverage-report.txt
+          retention-days: 30
+
+      - name: Add coverage summary
+        if: always()
+        run: |
+          if [ -f coverage-report.txt ]; then
+            echo '## Unit Test and Coverage' >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            cat coverage-report.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
