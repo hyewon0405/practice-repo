@@ -129,7 +129,7 @@ jobs:
           echo "Secret loaded successfully"
 
       - name: Download artifact
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: python-build
           path: dist/
