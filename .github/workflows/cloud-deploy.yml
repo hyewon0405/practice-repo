@@ -1,0 +1,46 @@
+name: Docker Cloud Deployment CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend-demo/**'
+      - '.github/workflows/cloud-deploy.yml'
+
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend-demo/**'
+      - '.github/workflows/cloud-deploy.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build Docker image
+        run: docker build -t oss-backend backend-demo
+
+      - name: Run container
+        run: docker run -d --name oss-backend -p 10000:10000 oss-backend
+
+      - name: Verify health check
+        run: |
+          curl --fail --retry 10 --retry-delay 3 --retry-connrefused http://localhost:10000/health
+          curl --fail http://localhost:10000/
+
+      - name: Show container logs
+        if: always()
+        run: docker logs oss-backend
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f oss-backend || true
