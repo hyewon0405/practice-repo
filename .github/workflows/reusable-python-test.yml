@@ -1,0 +1,43 @@
+name: Reusable Python Test
+
+on:
+  workflow_call:
+    inputs:
+      os:
+        required: true
+        type: string
+
+      python-version:
+        required: true
+        type: string
+
+      cache-mode:
+        required: false
+        type: string
+        default: 'on'
+
+jobs:
+  quality-check:
+    runs-on: ${{ inputs.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: ${{ inputs.cache-mode == 'on' && 'pip' || '' }}
+          cache-dependency-path: ci-demo/requirements.txt
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: python-build
+          path: ci-demo/dist/
+
+      - name: Run Composite Action
+        uses: ./.github/actions/python-check
+        with:
+          cache-mode: ${{ inputs.cache-mode }}
