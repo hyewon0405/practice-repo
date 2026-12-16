@@ -1,0 +1,23 @@
+{
+  "name": "@hyewon0405/practice-calculator",
+  "version": "1.0.0",
+  "description": "OSS npm and Docker practice",
+  "main": "index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hyewon0405/practice-repo.git",
+    "directory": "npm-demo"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "picocolors": "1.1.0",
+    "is-number": "7.0.0"
+  }
+}
