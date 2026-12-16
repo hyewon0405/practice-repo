@@ -1,23 +1,27 @@
-# Git/GitHub Practice
+# Git/GitHub & OSS Practice
 
-oss GitHub 실습 저장소입니다.
+Git, GitHub 및 오픈소스 소프트웨어(OSS) 실습을 위한 저장소입니다. GitHub 기반 협업, 프로젝트 관리, CI/CD 파이프라인, 패키지 배포 및 보안 자동화를 학습합니다.
 
-## 학습 목표
+## 1. 학습 목표
+
 - GitHub 저장소 생성 및 관리
-- README.md 작성
+- README.md 및 프로젝트 문서 작성
 - Commit을 통한 변경 사항 기록
 - Git과 GitHub의 기본 사용법 학습
-Git push practice
-Git Bash pust test
+- 오픈소스 협업 및 프로젝트 관리
+- GitHub Actions 기반 CI/CD 자동화
+- 패키지 배포 및 의존성 보안 관리
 
-## DORA Metrics Dashboard
+## 2. DORA Metrics Dashboard
 
-GitHub Actions를 이용해 DORA 4대 지표를 수집합니다.
+GitHub Actions를 이용하여 소프트웨어 개발 및 배포 성과를 측정하는 DORA 4대 지표를 수집합니다.
 
-- Lead Time
-- Deployment Frequency
-- MTTR
-- Change Failure Rate
+| 지표 | 설명 |
+|---|---|
+| Lead Time | 코드 변경부터 운영 환경 배포까지 걸리는 시간 |
+| Deployment Frequency | 운영 환경에 배포하는 빈도 |
+| MTTR | 장애 발생 후 서비스를 복구하는 데 걸리는 시간 |
+| Change Failure Rate | 전체 변경 및 배포 중 장애를 발생시킨 비율 |
 
 ### 대시보드 시안
 
@@ -25,8 +29,24 @@ GitHub Actions를 이용해 DORA 4대 지표를 수집합니다.
 
 ![DORA Dashboard](pff.jpg)
 
+## 3. Project Management
 
-## Open Source
+GitHub의 프로젝트 관리 기능을 활용하여 개발 일정과 작업 진행 상황을 관리합니다.
+
+- GitHub Projects 기반 Kanban Board
+- Backlog / To Do / In Progress / Review / Done
+- Issue 및 Label 관리
+- Sprint 및 Milestone 설정
+- Bug Report 및 Feature Request 템플릿
+
+### 관련 링크
+
+- [Project Proposal](PROJECT_PROPOSAL.md)
+- [GitHub Issues](https://github.com/hyewon0405/practice-repo/issues)
+- [Milestones](https://github.com/hyewon0405/practice-repo/milestones)
+- [GitHub Projects](https://github.com/users/hyewon0405/projects)
+
+## 4. Open Source
 
 본 프로젝트는 오픈소스 협업 학습을 위한 저장소입니다.
 
@@ -41,14 +61,144 @@ GitHub Actions를 이용해 DORA 4대 지표를 수집합니다.
 - Feature 브랜치 전략 사용
 - Conventional Commits 적용
 - Pull Request 기반 협업
-- [MUST], [SHOULD] 태그를 활용한 리뷰
+- MUST, SHOULD 태그를 활용한 코드 리뷰
+- 프로젝트 문서 및 협업 규칙 준수
 
-- ## Package Publishing and Security
+### Wiki
 
-- npm Package Publishing (1.0.0 → 1.0.1)
-- Docker Build and Push
-- Docker Local Execution
-- Dependabot Auto Merge
-- npm audit Security Scan
+프로젝트 개발 및 협업에 필요한 문서를 관리합니다.
 
-[패키지 배포 및 보안 자동화 보고서](docs/package-security-report.md)
+- Getting Started
+- Development Guide
+- Troubleshooting
+
+[GitHub Wiki 바로가기](https://github.com/hyewon0405/practice-repo/wiki)
+
+## 5. CI/CD Pipeline
+
+GitHub Actions를 활용하여 Python 프로젝트의 빌드, 테스트 및 배포를 자동화합니다.
+
+### 주요 구현 기능
+
+- Ruff 기반 Lint 자동 실행
+- pytest 기반 Test 자동 실행
+- Matrix 전략을 활용한 OS 및 Python 버전별 테스트
+- GitHub Secrets를 활용한 민감정보 관리
+- Build → Test → Deploy 의존성 구성
+- Artifact 업로드 및 다운로드
+- GitHub Pages 자동 배포
+
+### 실행 결과
+
+- [CI/CD Workflow](.github/workflows/python-ci-cd.yml)
+- [GitHub Actions 실행 내역](https://github.com/hyewon0405/practice-repo/actions)
+- [GitHub Pages 배포 사이트](https://hyewon0405.github.io/practice-repo/)
+
+## 6. CI/CD Optimization
+
+기존 CI/CD 파이프라인의 재사용성, 실행 효율성 및 배포 안정성을 개선합니다.
+
+### 주요 최적화 기능
+
+- Matrix 테스트 환경 확장
+- Reusable Workflow 적용
+- Composite Action을 활용한 중복 코드 제거
+- pip 의존성 캐싱 적용
+- 캐싱 전후 실행 시간 비교
+- 브랜치 및 Pull Request 조건 설정
+- 변경 파일 감지를 활용한 선택적 배포
+
+### 최적화 전후 비교
+
+| 비교 항목 | 최적화 전 | 최적화 후 |
+|---|---|---|
+| 운영체제 | Ubuntu, Windows | Ubuntu, Windows, macOS |
+| Python 버전 | 3.11, 3.12 | 3.11, 3.12, 3.13 |
+| Matrix 테스트 조합 | 4개 | 9개 |
+| Reusable Workflow | 미적용 | 적용 |
+| Composite Action | 미적용 | 적용 |
+| 의존성 캐싱 | 미적용 | 적용 |
+| 변경 파일 감지 | 미적용 | 적용 |
+| 선택적 배포 | 기본 브랜치 조건 | 브랜치, PR 및 변경 파일 조건 |
+
+### 관련 파일 및 보고서
+
+- [Reusable Workflow](.github/workflows/reusable-python-test.yml)
+- [Composite Action](.github/actions/python-check/action.yml)
+- [CI/CD 최적화 전후 비교 리포트](docs/ci-optimization-report.md)
+
+## 7. Package Publishing and Security
+
+GitHub Packages를 활용하여 npm 패키지 및 Docker 이미지를 배포하고, 의존성 관리와 보안 검사를 자동화합니다.
+
+### npm Package Publishing
+
+- 패키지명: @hyewon0405/practice-calculator
+- GitHub Packages 기반 패키지 배포
+- 버전 업데이트: 1.0.0 → 1.0.1
+- GitHub Actions 기반 자동 배포
+
+### Docker Build and Push
+
+- Docker 이미지 자동 빌드
+- GitHub Container Registry(GHCR) 이미지 배포
+- 버전별 이미지 태그 관리
+- Docker Desktop을 활용한 로컬 실행 검증
+
+**Docker 이미지 실행 명령어**
+
+`docker pull ghcr.io/hyewon0405/practice-calculator:1.0.1`
+
+`docker run --rm ghcr.io/hyewon0405/practice-calculator:1.0.1`
+
+### Dependabot
+
+- 매주 월요일 오전 9시 npm 의존성 업데이트 검사
+- Patch 및 Minor 업데이트 그룹화
+- Patch 업데이트 조건부 자동 머지
+- 테스트 및 보안 검사 통과 조건 설정
+- Docker 및 GitHub Actions 의존성 관리
+
+### Security Scan
+
+- npm audit 기반 의존성 취약점 검사
+- Push 및 Pull Request 발생 시 자동 검사
+- 정기 보안 검사
+- High 및 Critical 취약점 발견 시 검사 실패 처리
+- 보안 검사 결과 JSON Artifact 자동 생성
+
+### 관련 파일 및 보고서
+
+- [npm 프로젝트](npm-demo/)
+- [Package Publishing Workflow](.github/workflows/publish-packages.yml)
+- [Dependabot Configuration](.github/dependabot.yml)
+- [Dependabot Auto Merge](.github/workflows/dependabot-auto-merge.yml)
+- [Security Audit Workflow](.github/workflows/security-audit.yml)
+- [GitHub Packages](https://github.com/hyewon0405?tab=packages)
+- [패키지 배포 및 보안 자동화 보고서](docs/package-security-report.md)
+
+## 8. Reports
+
+OSS 실습 과정에서 작성한 결과 보고서를 확인할 수 있습니다.
+
+| 보고서 | 주요 내용 | 바로가기 |
+|---|---|---|
+| CI/CD 최적화 전후 비교 리포트 | Matrix, 캐싱, 재사용 워크플로우, 선택적 배포 | [Report](docs/ci-optimization-report.md) |
+| 패키지 배포 및 보안 자동화 보고서 | npm, Docker, Dependabot, npm audit | [Report](docs/package-security-report.md) |
+
+## 9. Quick Links
+
+- [GitHub Repository](https://github.com/hyewon0405/practice-repo)
+- [GitHub Actions](https://github.com/hyewon0405/practice-repo/actions)
+- [GitHub Issues](https://github.com/hyewon0405/practice-repo/issues)
+- [Pull Requests](https://github.com/hyewon0405/practice-repo/pulls)
+- [GitHub Wiki](https://github.com/hyewon0405/practice-repo/wiki)
+- [GitHub Packages](https://github.com/hyewon0405?tab=packages)
+- [GitHub Pages](https://hyewon0405.github.io/practice-repo/)
+
+## 10. License
+
+This project is licensed under the MIT License.
+
+See the [LICENSE](LICENSE) file for details.
+
