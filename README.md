@@ -188,6 +188,7 @@ OSS 실습 과정에서 작성한 결과 보고서를 확인할 수 있습니다
 | 프런트엔드 및 클라우드 배포 자동화 보고서 | Vercel, Render, 헬스체크, 모니터링 | [Report](docs/cloud-deployment-report.md) |
 | Feature Flag 및 A/B 테스트 보고서 | 기능 토글, 사용자 할당, 이벤트 추적 | [Report](docs/feature-flag-ab-test-report.md) |
 | 단위 테스트 및 TDD 실습 보고서 | TDD, 단위 테스트, 코드 커버리지 100% | [Report](docs/tdd-coverage-report.md) |
+| LLM 사용자 피드백 및 A/B 테스트 보고서 | LLM 페르소나 10개, CTR 측정 | [Report](docs/user-feedback-ab-study-report.md) |
 
 ## 9. Quick Links
 
@@ -328,3 +329,47 @@ GitHub Actions 실행 결과 모든 단위 테스트가 통과하였으며, 모�
 - [TDD Coverage Workflow](.github/workflows/tdd-coverage.yml)
 - [단위 테스트 및 TDD 실습 보고서](docs/tdd-coverage-report.md)
 - [GitHub Actions 실행 결과](https://github.com/hyewon0405/practice-repo/actions)
+
+- ## 14. LLM Persona Feedback and A/B Study
+
+LLM 페르소나 기반 사용자 평가 및 Feature Flag 기반 A/B 테스트 운영 환경을 구성합니다.
+
+### 주요 구현 기능
+
+- 사용자 시나리오 기반 코드 생성
+- 서로 다른 LLM 사용자 페르소나 10개 구성
+- 사용자 피드백 기반 UI 개선
+- Feature Flag 기반 14일 A/B 실험
+- SHA-256 기반 사용자 할당
+- Supabase 기반 이벤트 저장
+- Live 및 QA 데이터 분리
+- 주차별 CTR 집계
+
+### LLM Persona Evaluation
+
+| 항목 | 모의 평가 결과 |
+|---|---:|
+| 평가 페르소나 | 10개 |
+| Variant A 선호 | 40% |
+| Variant B 선호 | 60% |
+
+### Initial Event Tracking Results
+
+| 항목 | 초기 검증 결과 |
+|---|---:|
+| 전체 노출 기록 | 7회 |
+| 전체 클릭 기록 | 5회 |
+| 클릭 미발생 | 2회 |
+| Variant A 이벤트 저장 | Success |
+| Variant B 이벤트 저장 | Success |
+| Live 및 QA 데이터 분리 | Success |
+
+위 수치는 초기 기능 검증 결과이며, 2주간의 운영 성과는 실험 종료 후 분석합니다.
+
+### Related Documents
+
+- [사용자 경험 실험 페이지](https://practice-repo-tawny.vercel.app/study.html)
+- [QA 테스트 페이지](https://practice-repo-tawny.vercel.app/study.html?qa=1)
+- [Study Source Code](frontend-demo/study.html)
+- [AB Study API](frontend-demo/api/study.mjs)
+- [LLM 사용자 피드백 및 A/B 테스트 보고서](docs/user-feedback-ab-study-report.md)
