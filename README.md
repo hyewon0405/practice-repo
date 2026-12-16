@@ -186,6 +186,13 @@ OSS 실습 과정에서 작성한 결과 보고서를 확인할 수 있습니다
 | CI/CD 최적화 전후 비교 리포트 | Matrix, 캐싱, 재사용 워크플로우, 선택적 배포 | [Report](docs/ci-optimization-report.md) |
 | 패키지 배포 및 보안 자동화 보고서 | npm, Docker, Dependabot, npm audit | [Report](docs/package-security-report.md) |
 
+
+| 보고서 | 바로가기 |
+|---|---|
+| CI/CD 최적화 전후 비교 리포트 | [Report](docs/ci-optimization-report.md) |
+| 패키지 배포 및 보안 자동화 보고서 | [Report](docs/package-security-report.md) |
+| 프런트엔드 및 클라우드 배포 자동화 보고서 | [Report](docs/cloud-deployment-report.md) |
+
 ## 9. Quick Links
 
 - [GitHub Repository](https://github.com/hyewon0405/practice-repo)
