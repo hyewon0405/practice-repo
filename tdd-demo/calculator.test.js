@@ -5,9 +5,7 @@ function validateNumbers(values) {
 }
 
 function add(a, b) {
-    if (!Number.isFinite(a) || !Number.isFinite(b)) {
-        throw new TypeError('Finite numbers required');
-    }
+    validateNumbers([a, b]);
     return a + b;
 }
 
