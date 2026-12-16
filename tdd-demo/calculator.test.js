@@ -20,9 +20,7 @@ function multiply(a, b) {
 }
 
 function divide(a, b) {
-    if (!Number.isFinite(a) || !Number.isFinite(b)) {
-        throw new TypeError('Finite numbers required');
-    }
+    validateNumbers([a, b]);
 
     if (b === 0) {
         throw new RangeError('Division by zero');
